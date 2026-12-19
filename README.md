@@ -1,58 +1,56 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 動物病院 診察予約アプリ
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+動物病院の診察予約を Web で受け付けるアプリです。飼い主は空いている時間枠を選んで予約・キャンセルでき、病院スタッフは管理画面で予約表の確認、電話予約の代理登録、予約のキャンセル、臨時休診日の登録ができます。
 
-## About Laravel
+> 現在開発中です。進み具合は [Issues](https://github.com/newyee/animal-hospital-reservation/issues) と [Pull requests](https://github.com/newyee/animal-hospital-reservation/pulls) で確認できます。
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<!-- TODO: 画面のスクリーンショット -->
+<!-- TODO: デモ環境の URL とデモ用アカウント -->
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 主な機能
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**第 1 段階（開発中）**
 
-## Learning Laravel
+- 飼い主: 空き状況の確認、予約（30 分刻みの枠、1 枠 1 件）、自分の予約一覧、キャンセル
+- 病院スタッフ: 日付ごとの予約表、電話予約の代理登録、予約のキャンセル、臨時休診日の登録
+- 採用担当者などが登録なしで触れるデモ用アカウント
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+新規登録の画面はありません。初診の飼い主は電話で予約し、スタッフが代理で登録します。来院したときに病院が会員として登録し、2 回目からは Web で予約できます（理由は仕様書の「決定の記録」）。
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**今後の予定**
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- 会員の発行とパスワード再設定、予約確認メール（第 2 段階）
+- ペット登録と多頭飼いの予約（第 3 段階）
 
-## Agentic Development
+詳しいルール（休診日、予約できる期間、同時予約の扱いなど）は [仕様書](docs/spec.md) にまとめています。
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 技術スタック
 
-```bash
-composer require laravel/boost --dev
+| 分類 | 使っているもの |
+|---|---|
+| バックエンド | PHP 8.5 / Laravel 13 |
+| フロントエンド | Vue 3 / TypeScript / Vite |
+| 認証 | Laravel Sanctum（SPA 向けの Cookie 認証） |
+| テスト | PHPUnit |
+| 開発環境 | Docker |
 
-php artisan boost:install
-```
+## 設計で判断したこと
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+主な判断とその理由は、[仕様書の「決定の記録」](docs/spec.md#9-決定の記録) に残しています。例:
 
-## Contributing
+- 電話予約もスタッフが同じ予約表に登録し、Web 予約との二重予約を防ぐ
+- 認証はトークンを `localStorage` に置かず、Cookie のセッションで行う（XSS のときの被害を小さくするため）
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 開発の進め方
 
-## Code of Conduct
+AI（Claude Code）と一緒に、次の流れで開発しています。
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. 何を作るかを [仕様書](docs/spec.md) に書き、決まっていないことは「未決定事項」として分けておく
+2. 1 つの機能を 1 つの Pull request にして、AI に実装させる
+3. テストと人のレビューで確認してからマージする
 
-## Security Vulnerabilities
+AI に守らせるルールは [CLAUDE.md](CLAUDE.md) に書いています。各 Pull request には「AI に任せたこと」「人が確認したこと」を記録しています。
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 開発環境の起動
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+準備中です（Docker の開発環境を作成予定）。
