@@ -24,6 +24,7 @@
   - `docker compose exec app ./vendor/bin/pint`（コードの整形）
   - `docker compose exec app php artisan <コマンド>` / `docker compose exec app composer <コマンド>`
   - `docker compose exec node npm <コマンド>`
+- AI がコマンドを実行するときは、色や進み具合の表示を省くオプションを付ける（読む量を減らすため）。例: `docker compose exec -T app php artisan test --compact --colors=never`、`composer install --no-ansi --no-progress`。人が実行するときは付けなくてよい。
 - Windows のフォルダをコンテナに直接マウントすると、ファイルの読み書きが非常に遅い（`composer install` の展開がタイムアウトした）。そのため `vendor` と `node_modules` は Docker の名前付きボリュームに置いている。ホスト側の `vendor` は空なので、ライブラリの中身はコンテナの中で見る。
 - テストは専用のデータベース `testing` を使う（`phpunit.xml` で指定）。開発用のデータベースに向けないこと。
 - `docker compose down -v` は開発用のデータベースの中身まで消えるので、ユーザーに確認せずに実行しない。
