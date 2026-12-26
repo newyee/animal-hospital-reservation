@@ -44,6 +44,7 @@
 - コミットメッセージは日本語で、先頭に種類を付ける: `feat:`（機能）、`fix:`（不具合修正）、`docs:`（文書）、`test:`（テスト）、`refactor:`（整理）、`chore:`（設定・環境）
 - PR の説明は `.github/pull_request_template.md` に沿って書く。特に「AI に任せたこと」「人が確認したこと」を省略しない。
 - 機能を追加・変更するときはテストも書く（PHPUnit。`tests/Feature` に API 単位で置く）。
+- PR を出すと、GitHub Actions（`.github/workflows/ci.yml`）がテストと Pint を自動で動かす。push する前に、両方をコンテナで実行して通ることを確かめる。
 
 ## 決まっている技術方針
 

@@ -1,5 +1,7 @@
 # 動物病院 診察予約アプリ
 
+[![CI](https://github.com/newyee/animal-hospital-reservation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/newyee/animal-hospital-reservation/actions/workflows/ci.yml)
+
 動物病院の診察予約を Web で受け付けるアプリです。飼い主は空いている時間枠を選んで予約・キャンセルでき、病院スタッフは管理画面で予約表の確認、電話予約の代理登録、予約のキャンセル、臨時休診日の登録ができます。
 
 > 現在開発中です。進み具合は [Issues](https://github.com/newyee/animal-hospital-reservation/issues) と [Pull requests](https://github.com/newyee/animal-hospital-reservation/pulls) で確認できます。
@@ -34,6 +36,7 @@
 | データベース | PostgreSQL 18 |
 | テスト | PHPUnit |
 | 開発環境 | Docker（nginx + PHP-FPM） |
+| CI | GitHub Actions（PR ごとに PHPUnit と Pint を自動で実行） |
 
 ## 設計で判断したこと
 
@@ -49,7 +52,7 @@ AI（Claude Code）と一緒に、次の流れで開発しています。
 
 1. 何を作るかを [仕様書](docs/spec.md) に書き、決まっていないことは「未決定事項」として分けておく
 2. 1 つの機能を 1 つの Pull request にして、AI に実装させる
-3. テストと人のレビューで確認してからマージする
+3. 自動テスト（CI）と人のレビューで確認してからマージする
 
 AI に守らせるルールは [CLAUDE.md](CLAUDE.md) に書いています。各 Pull request には「AI に任せたこと」「人が確認したこと」を記録しています。
 
