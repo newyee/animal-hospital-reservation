@@ -1,0 +1,83 @@
+# PR を出したときと、main が更新されたときに、GitHub 上で自動で確認する。
+# 結果は PR の画面に表示される。
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# リポジトリの中身を読むだけにする（書き込みはさせない）
+permissions:
+  contents: read
+
+# 同じ PR に続けて push したら、古いほうの確認は途中でやめる
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: テスト
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # 開発環境と同じ PostgreSQL 18 を用意する。データベース名は phpunit.xml と同じ testing
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: testing
+          POSTGRES_USER: animal_hospital
+          POSTGRES_PASSWORD: password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U animal_hospital -d testing"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql, pcntl
+          coverage: none
+
+      - name: ライブラリを入れる
+        run: composer install --no-interaction --no-progress
+
+      - name: Laravel の設定ファイルを作る
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: テストを動かす
+        run: php artisan test
+        env:
+          # .env.example の接続先（db）は Docker の開発環境用なので、ここだけ変える
+          DB_HOST: 127.0.0.1
+
+  pint:
+    name: コードの書き方
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pcntl
+          coverage: none
+
+      - name: ライブラリを入れる
+        run: composer install --no-interaction --no-progress
+
+      - name: Pint で確認する（直さずに、ずれがあれば失敗にする）
+        run: ./vendor/bin/pint --test
