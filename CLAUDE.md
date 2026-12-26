@@ -12,14 +12,22 @@
 
 ## 現在の状態
 
-- `composer create-project` で作った Laravel 13 の初期状態に、ドキュメントを足しただけ。
-- **Docker の開発環境はまだない**（次の PR で作る）。できたら、この章と「実行環境」の章を更新する。
+- Laravel 13 の初期状態に、ドキュメントと Docker の開発環境を足したところ。予約などの機能はまだない。
 - Vue / TypeScript はまだ入れていない。
 
 ## 実行環境
 
 - ホスト（Windows）には PHP も Node も入っていない。**ホストに PHP や Node をインストールしないこと。** composer・artisan・npm はすべて Docker コンテナの中で実行する。
-- Windows のフォルダをコンテナに直接マウントすると、ファイルの読み書きが非常に遅い（`composer install` の展開がタイムアウトした）。`vendor` と `node_modules` は Docker の名前付きボリュームに置く方針。
+- 起動は `docker compose up -d`。初回の手順とコンテナの構成は `README.md` の「開発環境の起動」を参照。
+- よく使うコマンド:
+  - `docker compose exec app php artisan test`（テスト）
+  - `docker compose exec app ./vendor/bin/pint`（コードの整形）
+  - `docker compose exec app php artisan <コマンド>` / `docker compose exec app composer <コマンド>`
+  - `docker compose exec node npm <コマンド>`
+- AI がコマンドを実行するときは、色や進み具合の表示を省くオプションを付ける（読む量を減らすため）。例: `docker compose exec -T app php artisan test --compact --colors=never`、`composer install --no-ansi --no-progress`。人が実行するときは付けなくてよい。
+- Windows のフォルダをコンテナに直接マウントすると、ファイルの読み書きが非常に遅い（`composer install` の展開がタイムアウトした）。そのため `vendor` と `node_modules` は Docker の名前付きボリュームに置いている。ホスト側の `vendor` は空なので、ライブラリの中身はコンテナの中で見る。
+- テストは専用のデータベース `testing` を使う（`phpunit.xml` で指定）。開発用のデータベースに向けないこと。
+- `docker compose down -v` は開発用のデータベースの中身まで消えるので、ユーザーに確認せずに実行しない。
 
 ## 仕様の扱い
 
@@ -40,6 +48,7 @@
 ## 決まっている技術方針
 
 - **認証**: Laravel Sanctum の SPA 認証（Cookie のセッション）。JWT やトークンを `localStorage` に置く方式は使わない。
+- **データベース**: PostgreSQL 18。二重予約はプログラムの確認だけに頼らず、条件付きのユニークインデックスでも防ぐ。
 - **日時**: 予約に関わる日付・時刻の判定はすべて日本時間（Asia/Tokyo）で行う。
 - **構成**: Laravel 13 の標準構成に従う。ミドルウェアやルートの設定は `bootstrap/app.php` で行い、`app/Http/Kernel.php` や `RouteServiceProvider` のような古い構成のファイルは作らない。
 - **Laravel Boost**: Laravel が自動で入れた Boost 用の `CLAUDE.md` / `AGENTS.md` は、この文書に置き換えた。Boost を導入するかは未定（導入するときはユーザーに確認する）。

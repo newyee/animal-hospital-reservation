@@ -1,0 +1,67 @@
+# 開発環境のコンテナの設定。使い方は README.md の「開発環境の起動」を参照。
+# DB_ で始まる値は .env から読み込む（Laravel と同じ値を使うため）。
+
+name: animal-hospital-reservation
+
+services:
+    # 受付係: ブラウザからのアクセスを受け、PHP の処理が必要なものだけ app に渡す
+    web:
+        image: nginx:1.30-alpine
+        ports:
+            # 127.0.0.1 を付けて、自分の PC からだけ開けるようにする
+            - "127.0.0.1:8000:80"
+        volumes:
+            - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+            - ./public:/var/www/html/public:ro
+        depends_on:
+            - app
+
+    # Laravel を動かす係。composer と artisan もこの中で実行する
+    app:
+        build: ./docker/php
+        volumes:
+            - .:/var/www/html
+            # Windows のフォルダは読み書きが遅いので、ファイル数の多い vendor は Docker 側に置く
+            - vendor:/var/www/html/vendor
+        depends_on:
+            db:
+                condition: service_healthy
+
+    # データベース
+    db:
+        image: postgres:18-alpine
+        environment:
+            POSTGRES_DB: ${DB_DATABASE:?.env がありません。.env.example をコピーして .env を作ってください}
+            POSTGRES_USER: ${DB_USERNAME:?.env に DB_USERNAME を設定してください}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?.env に DB_PASSWORD を設定してください}
+        ports:
+            # PC のデータベースツールから見るとき用。5432 は他で使われやすいので 5433 にする
+            - "127.0.0.1:5433:5432"
+        volumes:
+            - db-data:/var/lib/postgresql
+            # テスト専用のデータベースを作る（db-data が空のとき、最初の 1 回だけ実行される）
+            - ./docker/db/create-testing-database.sql:/docker-entrypoint-initdb.d/create-testing-database.sql:ro
+        healthcheck:
+            # 初期設定の途中で「準備完了」と判定しないように、-h で通信経由の接続を確かめる
+            test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+            interval: 3s
+            timeout: 3s
+            retries: 20
+
+    # 画面側（JavaScript / CSS）のファイルを作る係。npm もこの中で実行する
+    node:
+        image: node:24-alpine
+        working_dir: /var/www/html
+        command: sh -c "npm install && npm run dev"
+        # npm は終了の合図をうまく受け取れないので、仲介役を入れて停止を速くする
+        init: true
+        ports:
+            - "127.0.0.1:5173:5173"
+        volumes:
+            - .:/var/www/html
+            - node-modules:/var/www/html/node_modules
+
+volumes:
+    vendor:
+    node-modules:
+    db-data:

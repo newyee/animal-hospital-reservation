@@ -31,8 +31,9 @@
 | バックエンド | PHP 8.5 / Laravel 13 |
 | フロントエンド | Vue 3 / TypeScript / Vite |
 | 認証 | Laravel Sanctum（SPA 向けの Cookie 認証） |
+| データベース | PostgreSQL 18 |
 | テスト | PHPUnit |
-| 開発環境 | Docker |
+| 開発環境 | Docker（nginx + PHP-FPM） |
 
 ## 設計で判断したこと
 
@@ -40,6 +41,7 @@
 
 - 電話予約もスタッフが同じ予約表に登録し、Web 予約との二重予約を防ぐ
 - 認証はトークンを `localStorage` に置かず、Cookie のセッションで行う（XSS のときの被害を小さくするため）
+- データベースは PostgreSQL にする（「キャンセルされていない予約だけ、1 枠 1 件」という制約を、条件付きのユニークインデックスでそのまま書けるため）
 
 ## 開発の進め方
 
@@ -53,4 +55,48 @@ AI に守らせるルールは [CLAUDE.md](CLAUDE.md) に書いています。�
 
 ## 開発環境の起動
 
-準備中です（Docker の開発環境を作成予定）。
+必要なものは Docker Desktop だけです。PHP や Node を PC に入れる必要はありません。
+
+### 初回
+
+```bash
+# 1. 設定ファイルを作る
+cp .env.example .env
+
+# 2. コンテナを作って起動する（初回は数分かかります）
+docker compose up -d --build
+
+# 3. ライブラリのインストール、暗号化キーの作成、テーブルの作成
+docker compose exec app composer setup
+```
+
+http://localhost:8000 を開くと画面が表示されます。
+
+### 2 回目以降
+
+```bash
+docker compose up -d    # 起動
+docker compose down     # 停止（データベースの中身は残ります）
+```
+
+### よく使うコマンド
+
+| したいこと | コマンド |
+|---|---|
+| テスト | `docker compose exec app php artisan test` |
+| コードの書き方をそろえる | `docker compose exec app ./vendor/bin/pint` |
+| テーブルの変更を反映する | `docker compose exec app php artisan migrate` |
+| PHP のライブラリを更新後に入れ直す | `docker compose exec app composer install` |
+| 画面側のライブラリを追加する | `docker compose exec node npm install <名前>` |
+| ログを見る | `docker compose logs -f` |
+
+### コンテナの構成
+
+| 名前 | 役割 | PC からの接続先 |
+|---|---|---|
+| `web` | nginx。ブラウザからのアクセスを受け、PHP の処理が必要なものを `app` に渡す | http://localhost:8000 |
+| `app` | PHP-FPM。Laravel を動かす。`composer` と `artisan` もここで実行する | なし |
+| `db` | PostgreSQL。開発用とテスト用（`testing`）のデータベースを分けている | `localhost:5433` |
+| `node` | Vite。JavaScript / CSS を変換し、変更をすぐ画面に反映する | http://localhost:5173 （ブラウザが自動で使う） |
+
+この構成は開発専用です。本番環境（デモ環境）の構成は別に用意します。
