@@ -1,4 +1,4 @@
-FROM php:8.5-fpm-trixie
+FROM php:8.6-fpm-trixie
 
 # git と unzip は Composer がライブラリを取得・展開するときに使う
 # pdo_pgsql は PostgreSQL への接続、pcntl は開発ツールの laravel/pail に必要
