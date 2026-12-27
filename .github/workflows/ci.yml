@@ -123,3 +123,24 @@ jobs:
 
       - name: ビルドできるか確認する
         run: npm run build
+
+  frontend-lint:
+    name: 画面のコードの書き方
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: ライブラリを入れる
+        run: npm ci --no-audit --no-fund
+
+      - name: ESLint で確認する（間違いやすい書き方を探す）
+        run: npm run lint
+
+      - name: Prettier で確認する（直さずに、ずれがあれば失敗にする）
+        run: npm run format:check
