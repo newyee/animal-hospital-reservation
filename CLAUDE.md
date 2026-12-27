@@ -7,13 +7,12 @@
 動物病院の診察予約アプリ。飼い主が Web から予約し、病院スタッフが管理画面で予約表・電話予約の代理登録・臨時休診日を扱う。
 
 - バックエンド: Laravel 13（PHP 8.5）
-- フロントエンド: Vue 3 + TypeScript（Vite）の SPA（未導入）
+- フロントエンド: Vue 3 + TypeScript（Vite）の SPA。`resources/js` に置く
 - 仕様: `docs/spec.md`
 
 ## 現在の状態
 
-- Laravel 13 の初期状態に、ドキュメントと Docker の開発環境を足したところ。予約などの機能はまだない。
-- Vue / TypeScript はまだ入れていない。
+- 開発環境、CI、画面側（Vue）の土台まで。予約などの機能はまだない。
 
 ## 実行環境
 
@@ -24,7 +23,7 @@
   - `docker compose exec app ./vendor/bin/pint`（コードの整形）
   - `docker compose exec app ./vendor/bin/phpstan analyse --memory-limit=1G`（静的解析。Larastan）
   - `docker compose exec app php artisan <コマンド>` / `docker compose exec app composer <コマンド>`
-  - `docker compose exec node npm <コマンド>`
+  - `docker compose exec node npm <コマンド>`（型の確認は `npm run type-check`、ビルドは `npm run build`）
 - AI がコマンドを実行するときは、色や進み具合の表示を省くオプションを付ける（読む量を減らすため）。例: `docker compose exec -T app php artisan test --compact --colors=never`、`composer install --no-ansi --no-progress`。人が実行するときは付けなくてよい。
 - Windows のフォルダをコンテナに直接マウントすると、ファイルの読み書きが非常に遅い（`composer install` の展開がタイムアウトした）。そのため `vendor` と `node_modules` は Docker の名前付きボリュームに置いている。ホスト側の `vendor` は空なので、ライブラリの中身はコンテナの中で見る。
 - テストは専用のデータベース `testing` を使う（`phpunit.xml` で指定）。開発用のデータベースに向けないこと。
@@ -47,9 +46,9 @@
 - PR の説明は `.github/pull_request_template.md` に沿って書く。特に「AI に任せたこと」「人が確認したこと」を省略しない。
 - 機能を追加・変更するときはテストも書く（PHPUnit。`tests/Feature` に API 単位で置く）。不具合を直すときは、再発を防ぐテストを書く。
 - 頼まれた場所以外のコードは直さない。気づいたことがあれば、直さずにユーザーに伝える。
-- PR を出すと、GitHub Actions（`.github/workflows/ci.yml`）がテスト・Pint・Larastan を自動で動かす。push する前に、3 つともコンテナで実行して通ることを確かめる。
+- PR を出すと、GitHub Actions（`.github/workflows/ci.yml`）がテスト・Pint・Larastan・画面側の型の確認とビルドを自動で動かす。push する前に、すべてコンテナで実行して通ることを確かめる。
 - Larastan の指摘は、コードを直して解決する。`@phpstan-ignore` などで黙らせるときは、理由を書き、ユーザーに確認する。
-- ライブラリや Docker イメージなどの更新は、Dependabot（`.github/dependabot.yml`）が週 1 回 PR を作る。CI は `npm run build` と Docker のイメージを確認していないので、それらの更新 PR はブランチを手元に取り込み、動かして確かめてからマージする。PostgreSQL のバージョンを変えるときは、`compose.yaml` と `ci.yml` を合わせる。
+- ライブラリや Docker イメージなどの更新は、Dependabot（`.github/dependabot.yml`）が週 1 回 PR を作る。CI は Docker のイメージを確認していないので、その更新 PR はブランチを手元に取り込み、動かして確かめてからマージする。PostgreSQL と Node のバージョンを変えるときは、`compose.yaml` と `ci.yml` を合わせる。
 - PHP のバージョンは、`docker/php/Dockerfile`・`.github/workflows/ci.yml`・`composer.json` の `require.php` の 3 か所をそろえる。Dependabot は `composer.json` の条件を見てライブラリを選ぶので、ずれていると古いバージョンに下げられる。
 - ライブラリの更新 PR は、CI が成功していても `composer.lock` などのバージョンの変化を一覧にし、下がっているものがないか確かめる。
 
@@ -58,5 +57,6 @@
 - **認証**: Laravel Sanctum の SPA 認証（Cookie のセッション）。JWT やトークンを `localStorage` に置く方式は使わない。
 - **データベース**: PostgreSQL 18。二重予約はプログラムの確認だけに頼らず、条件付きのユニークインデックスでも防ぐ。
 - **日時**: 予約に関わる日付・時刻の判定はすべて日本時間（Asia/Tokyo）で行う。
+- **画面**: 画面の切り替えは Vue Router で行い、Laravel は `resources/views/app.blade.php` を返すだけにする。データのやり取りは `/api` で行う。
 - **構成**: Laravel 13 の標準構成に従う。ミドルウェアやルートの設定は `bootstrap/app.php` で行い、`app/Http/Kernel.php` や `RouteServiceProvider` のような古い構成のファイルは作らない。
 - **Laravel Boost**: Laravel が自動で入れた Boost 用の `CLAUDE.md` / `AGENTS.md` は、この文書に置き換えた。Boost を導入するかは未定（導入するときはユーザーに確認する）。
