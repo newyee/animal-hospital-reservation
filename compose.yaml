@@ -29,7 +29,7 @@ services:
 
     # データベース
     db:
-        image: postgres:18-alpine
+        image: postgres:19-alpine
         environment:
             POSTGRES_DB: ${DB_DATABASE:?.env がありません。.env.example をコピーして .env を作ってください}
             POSTGRES_USER: ${DB_USERNAME:?.env に DB_USERNAME を設定してください}
