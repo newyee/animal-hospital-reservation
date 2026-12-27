@@ -22,6 +22,7 @@
 - よく使うコマンド:
   - `docker compose exec app php artisan test`（テスト）
   - `docker compose exec app ./vendor/bin/pint`（コードの整形）
+  - `docker compose exec app ./vendor/bin/phpstan analyse --memory-limit=1G`（静的解析。Larastan）
   - `docker compose exec app php artisan <コマンド>` / `docker compose exec app composer <コマンド>`
   - `docker compose exec node npm <コマンド>`
 - AI がコマンドを実行するときは、色や進み具合の表示を省くオプションを付ける（読む量を減らすため）。例: `docker compose exec -T app php artisan test --compact --colors=never`、`composer install --no-ansi --no-progress`。人が実行するときは付けなくてよい。
@@ -46,7 +47,8 @@
 - PR の説明は `.github/pull_request_template.md` に沿って書く。特に「AI に任せたこと」「人が確認したこと」を省略しない。
 - 機能を追加・変更するときはテストも書く（PHPUnit。`tests/Feature` に API 単位で置く）。不具合を直すときは、再発を防ぐテストを書く。
 - 頼まれた場所以外のコードは直さない。気づいたことがあれば、直さずにユーザーに伝える。
-- PR を出すと、GitHub Actions（`.github/workflows/ci.yml`）がテストと Pint を自動で動かす。push する前に、両方をコンテナで実行して通ることを確かめる。
+- PR を出すと、GitHub Actions（`.github/workflows/ci.yml`）がテスト・Pint・Larastan を自動で動かす。push する前に、3 つともコンテナで実行して通ることを確かめる。
+- Larastan の指摘は、コードを直して解決する。`@phpstan-ignore` などで黙らせるときは、理由を書き、ユーザーに確認する。
 - ライブラリや Docker イメージなどの更新は、Dependabot（`.github/dependabot.yml`）が週 1 回 PR を作る。CI は `npm run build` と Docker のイメージを確認していないので、それらの更新 PR はブランチを手元に取り込み、動かして確かめてからマージする。PostgreSQL のバージョンを変えるときは、`compose.yaml` と `ci.yml` を合わせる。
 - PHP のバージョンは、`docker/php/Dockerfile`・`.github/workflows/ci.yml`・`composer.json` の `require.php` の 3 か所をそろえる。Dependabot は `composer.json` の条件を見てライブラリを選ぶので、ずれていると古いバージョンに下げられる。
 - ライブラリの更新 PR は、CI が成功していても `composer.lock` などのバージョンの変化を一覧にし、下がっているものがないか確かめる。

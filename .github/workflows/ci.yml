@@ -81,3 +81,23 @@ jobs:
 
       - name: Pint で確認する（直さずに、ずれがあれば失敗にする）
         run: ./vendor/bin/pint --test
+
+  larastan:
+    name: 静的解析
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pcntl
+          coverage: none
+
+      - name: ライブラリを入れる
+        run: composer install --no-interaction --no-progress
+
+      - name: Larastan で確認する（プログラムを動かさずに間違いを探す）
+        run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
