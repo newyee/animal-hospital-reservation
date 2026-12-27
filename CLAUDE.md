@@ -46,7 +46,9 @@
 - PR の説明は `.github/pull_request_template.md` に沿って書く。特に「AI に任せたこと」「人が確認したこと」を省略しない。
 - 機能を追加・変更するときはテストも書く（PHPUnit。`tests/Feature` に API 単位で置く）。
 - PR を出すと、GitHub Actions（`.github/workflows/ci.yml`）がテストと Pint を自動で動かす。push する前に、両方をコンテナで実行して通ることを確かめる。
-- ライブラリや Docker イメージなどの更新は、Dependabot（`.github/dependabot.yml`）が週 1 回 PR を作る。CI は `npm run build` と Docker のイメージを確認していないので、それらの更新 PR はブランチを手元に取り込み、動かして確かめてからマージする。PHP・PostgreSQL の版を変えるときは、`ci.yml` の版も合わせる。
+- ライブラリや Docker イメージなどの更新は、Dependabot（`.github/dependabot.yml`）が週 1 回 PR を作る。CI は `npm run build` と Docker のイメージを確認していないので、それらの更新 PR はブランチを手元に取り込み、動かして確かめてからマージする。PostgreSQL の版を変えるときは、`compose.yaml` と `ci.yml` を合わせる。
+- PHP の版は、`docker/php/Dockerfile`・`.github/workflows/ci.yml`・`composer.json` の `require.php` の 3 か所をそろえる。Dependabot は `composer.json` の条件を見てライブラリを選ぶので、ずれていると古い版に下げられる。
+- ライブラリの更新 PR は、CI が成功していても `composer.lock` などの版の変化を一覧にし、下がっているものがないか確かめる。
 
 ## 決まっている技術方針
 
