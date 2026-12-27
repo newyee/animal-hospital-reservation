@@ -1,0 +1,68 @@
+# 使っているライブラリなどの新しい版が出たら、更新の PR を自動で作る（Dependabot）。
+# 毎週月曜の朝（日本時間）に確認する。マージするかどうかは、人が内容を見て決める。
+
+version: 2
+
+updates:
+  # PHP のライブラリ
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    commit-message:
+      prefix: chore
+    # 小さな更新は 1 つの PR にまとめる。
+    # 大きな版の更新（例: 13 → 14）は動かなくなる変更を含みやすいので、まとめずに 1 つずつ PR にする
+    groups:
+      composer-minor-patch:
+        update-types: [minor, patch]
+
+  # 画面側のライブラリ
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    commit-message:
+      prefix: chore
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  # CI で使っている部品（actions/checkout など）
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    commit-message:
+      prefix: chore
+
+  # app コンテナの元になるイメージ（PHP、Composer）
+  - package-ecosystem: docker
+    directory: /docker/php
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    commit-message:
+      prefix: chore
+
+  # compose.yaml のイメージ（nginx、PostgreSQL、Node）
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    commit-message:
+      prefix: chore
