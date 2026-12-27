@@ -23,10 +23,11 @@
   - `docker compose exec app ./vendor/bin/pint`（コードの整形）
   - `docker compose exec app ./vendor/bin/phpstan analyse --memory-limit=1G`（静的解析。Larastan）
   - `docker compose exec app php artisan <コマンド>` / `docker compose exec app composer <コマンド>`
-  - `docker compose exec node npm <コマンド>`（型の確認は `npm run type-check`、ビルドは `npm run build`）
+  - `docker compose exec node npm <コマンド>`（型の確認は `npm run type-check`、ビルドは `npm run build`、ESLint は `npm run lint`、Prettier での整形は `npm run format`）
 - AI がコマンドを実行するときは、色や進み具合の表示を省くオプションを付ける（読む量を減らすため）。例: `docker compose exec -T app php artisan test --compact --colors=never`、`composer install --no-ansi --no-progress`。人が実行するときは付けなくてよい。
 - Windows のフォルダをコンテナに直接マウントすると、ファイルの読み書きが非常に遅い（`composer install` の展開がタイムアウトした）。そのため `vendor` と `node_modules` は Docker の名前付きボリュームに置いている。ホスト側の `vendor` は空なので、ライブラリの中身はコンテナの中で見る。
 - テストは専用のデータベース `testing` を使う（`phpunit.xml` で指定）。開発用のデータベースに向けないこと。
+- `git push` は、毎回ユーザーの確認が出る（`.claude/settings.json` の `ask`）。ほかのコマンドとつなげず、単独で実行する。
 - 強制 push、`git reset --hard`、`git clean -f`、`docker compose down -v` など、変更やデータが消えるコマンドは `.claude/settings.json` で禁止している。書き方を変えて実行することもしない。必要なときは理由を伝えて、ユーザーに実行してもらう。
 - `.env` には本物の秘密が入ることがあるので、AI は読まない・書き換えない（`.claude/settings.json` でも禁止している）。コマンドやアプリを通して値を表示することもしない。項目を増やすときは `.env.example` に見本の値で追加し、`.env` への反映はユーザーに頼む。
 
@@ -46,8 +47,8 @@
 - PR の説明は `.github/pull_request_template.md` に沿って書く。特に「AI に任せたこと」「人が確認したこと」を省略しない。
 - 機能を追加・変更するときはテストも書く（PHPUnit。`tests/Feature` に API 単位で置く）。不具合を直すときは、再発を防ぐテストを書く。
 - 頼まれた場所以外のコードは直さない。気づいたことがあれば、直さずにユーザーに伝える。
-- PR を出すと、GitHub Actions（`.github/workflows/ci.yml`）がテスト・Pint・Larastan・画面側の型の確認とビルドを自動で動かす。push する前に、すべてコンテナで実行して通ることを確かめる。
-- Larastan の指摘は、コードを直して解決する。`@phpstan-ignore` などで黙らせるときは、理由を書き、ユーザーに確認する。
+- PR を出すと、GitHub Actions（`.github/workflows/ci.yml`）がテスト・Pint・Larastan・画面側の型の確認・ビルド・ESLint・Prettier を自動で動かす。push する前に、すべてコンテナで実行して通ることを確かめる。
+- Larastan と ESLint の指摘は、コードを直して解決する。`@phpstan-ignore` や `eslint-disable` などで黙らせるときは、理由を書き、ユーザーに確認する。
 - ライブラリや Docker イメージなどの更新は、Dependabot（`.github/dependabot.yml`）が週 1 回 PR を作る。CI は Docker のイメージを確認していないので、その更新 PR はブランチを手元に取り込み、動かして確かめてからマージする。PostgreSQL と Node のバージョンを変えるときは、`compose.yaml` と `ci.yml` を合わせる。
 - PHP のバージョンは、`docker/php/Dockerfile`・`.github/workflows/ci.yml`・`composer.json` の `require.php` の 3 か所をそろえる。Dependabot は `composer.json` の条件を見てライブラリを選ぶので、ずれていると古いバージョンに下げられる。
 - ライブラリの更新 PR は、CI が成功していても `composer.lock` などのバージョンの変化を一覧にし、下がっているものがないか確かめる。

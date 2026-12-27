@@ -90,6 +90,8 @@ docker compose down     # 停止（データベースの中身は残ります）
 | コードの書き方をそろえる | `docker compose exec app ./vendor/bin/pint` |
 | 静的解析（Larastan） | `docker compose exec app ./vendor/bin/phpstan analyse --memory-limit=1G` |
 | 画面側の型の確認 | `docker compose exec node npm run type-check` |
+| 画面側の間違いやすい書き方を探す | `docker compose exec node npm run lint` |
+| 画面側のコードの見た目をそろえる | `docker compose exec node npm run format` |
 | テーブルの変更を反映する | `docker compose exec app php artisan migrate` |
 | PHP のライブラリを更新後に入れ直す | `docker compose exec app composer install` |
 | 画面側のライブラリを追加する | `docker compose exec node npm install <名前>` |
