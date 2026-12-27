@@ -6,7 +6,7 @@ name: animal-hospital-reservation
 services:
     # 受付係: ブラウザからのアクセスを受け、PHP の処理が必要なものだけ app に渡す
     web:
-        image: nginx:1.30-alpine
+        image: nginx:1.31-alpine
         ports:
             # 127.0.0.1 を付けて、自分の PC からだけ開けるようにする
             - "127.0.0.1:8000:80"
