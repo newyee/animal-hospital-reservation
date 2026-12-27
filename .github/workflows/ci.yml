@@ -101,3 +101,25 @@ jobs:
 
       - name: Larastan で確認する（プログラムを動かさずに間違いを探す）
         run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+  frontend:
+    name: 画面のビルド
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # compose.yaml の node と同じバージョンにする
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: ライブラリを入れる
+        run: npm ci --no-audit --no-fund
+
+      - name: 型の間違いがないか確認する
+        run: npm run type-check
+
+      - name: ビルドできるか確認する
+        run: npm run build

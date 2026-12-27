@@ -1,0 +1,12 @@
+{
+    "extends": "@vue/tsconfig/tsconfig.dom.json",
+    "include": ["resources/js/**/*.ts", "resources/js/**/*.vue"],
+    "compilerOptions": {
+        // 配列などから取り出した値は「ないかもしれない」と扱う
+        "noUncheckedIndexedAccess": true,
+        // import の @/ は resources/js/ を指す（Vite 側は laravel-vite-plugin が設定する）
+        "paths": {
+            "@/*": ["./resources/js/*"]
+        }
+    }
+}
