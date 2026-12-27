@@ -50,7 +50,7 @@ services:
 
     # 画面側（JavaScript / CSS）のファイルを作る係。npm もこの中で実行する
     node:
-        image: node:24-alpine
+        image: node:26-alpine
         working_dir: /var/www/html
         command: sh -c "npm install && npm run dev"
         # npm は終了の合図をうまく受け取れないので、仲介役を入れて停止を速くする
