@@ -27,7 +27,7 @@
 - AI がコマンドを実行するときは、色や進み具合の表示を省くオプションを付ける（読む量を減らすため）。例: `docker compose exec -T app php artisan test --compact --colors=never`、`composer install --no-ansi --no-progress`。人が実行するときは付けなくてよい。
 - Windows のフォルダをコンテナに直接マウントすると、ファイルの読み書きが非常に遅い（`composer install` の展開がタイムアウトした）。そのため `vendor` と `node_modules` は Docker の名前付きボリュームに置いている。ホスト側の `vendor` は空なので、ライブラリの中身はコンテナの中で見る。
 - テストは専用のデータベース `testing` を使う（`phpunit.xml` で指定）。開発用のデータベースに向けないこと。
-- `docker compose down -v` は開発用のデータベースの中身まで消えるので、ユーザーに確認せずに実行しない。
+- 強制 push、`git reset --hard`、`git clean -f`、`docker compose down -v` など、変更やデータが消えるコマンドは `.claude/settings.json` で禁止している。書き方を変えて実行することもしない。必要なときは理由を伝えて、ユーザーに実行してもらう。
 - `.env` には本物の秘密が入ることがあるので、AI は読まない・書き換えない（`.claude/settings.json` でも禁止している）。コマンドやアプリを通して値を表示することもしない。項目を増やすときは `.env.example` に見本の値で追加し、`.env` への反映はユーザーに頼む。
 
 ## 仕様の扱い
@@ -44,7 +44,8 @@
 - ブランチ名: `feature/<内容>`、`fix/<内容>`、`docs/<内容>`、`chore/<内容>`
 - コミットメッセージは日本語で、先頭に種類を付ける: `feat:`（機能）、`fix:`（不具合修正）、`docs:`（文書）、`test:`（テスト）、`refactor:`（整理）、`chore:`（設定・環境）
 - PR の説明は `.github/pull_request_template.md` に沿って書く。特に「AI に任せたこと」「人が確認したこと」を省略しない。
-- 機能を追加・変更するときはテストも書く（PHPUnit。`tests/Feature` に API 単位で置く）。
+- 機能を追加・変更するときはテストも書く（PHPUnit。`tests/Feature` に API 単位で置く）。不具合を直すときは、再発を防ぐテストを書く。
+- 頼まれた場所以外のコードは直さない。気づいたことがあれば、直さずにユーザーに伝える。
 - PR を出すと、GitHub Actions（`.github/workflows/ci.yml`）がテストと Pint を自動で動かす。push する前に、両方をコンテナで実行して通ることを確かめる。
 - ライブラリや Docker イメージなどの更新は、Dependabot（`.github/dependabot.yml`）が週 1 回 PR を作る。CI は `npm run build` と Docker のイメージを確認していないので、それらの更新 PR はブランチを手元に取り込み、動かして確かめてからマージする。PostgreSQL のバージョンを変えるときは、`compose.yaml` と `ci.yml` を合わせる。
 - PHP のバージョンは、`docker/php/Dockerfile`・`.github/workflows/ci.yml`・`composer.json` の `require.php` の 3 か所をそろえる。Dependabot は `composer.json` の条件を見てライブラリを選ぶので、ずれていると古いバージョンに下げられる。
