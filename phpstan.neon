@@ -1,0 +1,16 @@
+# プログラムを動かさずに間違いを見つける道具（Larastan）の設定。
+# Larastan は、PHPStan に Laravel の知識を足したもの。
+
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
+
+parameters:
+    # 厳しさ（0〜10）。8 から、null かもしれない値をそのまま使っている間違いも見つかる
+    level: 8
+
+    paths:
+        - app
+        - database
+        - routes
+        - tests

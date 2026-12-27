@@ -36,7 +36,7 @@
 | データベース | PostgreSQL 18 |
 | テスト | PHPUnit |
 | 開発環境 | Docker（nginx + PHP-FPM） |
-| CI | GitHub Actions（PR ごとに PHPUnit と Pint を自動で実行） |
+| CI | GitHub Actions（PR ごとに PHPUnit・Pint・Larastan を自動で実行） |
 
 ## 設計で判断したこと
 
@@ -88,6 +88,7 @@ docker compose down     # 停止（データベースの中身は残ります）
 |---|---|
 | テスト | `docker compose exec app php artisan test` |
 | コードの書き方をそろえる | `docker compose exec app ./vendor/bin/pint` |
+| 静的解析（Larastan） | `docker compose exec app ./vendor/bin/phpstan analyse --memory-limit=1G` |
 | テーブルの変更を反映する | `docker compose exec app php artisan migrate` |
 | PHP のライブラリを更新後に入れ直す | `docker compose exec app composer install` |
 | 画面側のライブラリを追加する | `docker compose exec node npm install <名前>` |
