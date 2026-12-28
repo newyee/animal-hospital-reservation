@@ -93,6 +93,7 @@ docker compose down     # 停止（データベースの中身は残ります）
 | 画面側の間違いやすい書き方を探す | `docker compose exec node npm run lint` |
 | 画面側のコードの見た目をそろえる | `docker compose exec node npm run format` |
 | テーブルの変更を反映する | `docker compose exec app php artisan migrate` |
+| 飼い主・スタッフのアカウントを作る | `docker compose exec app php artisan user:create` |
 | PHP のライブラリを更新後に入れ直す | `docker compose exec app composer install` |
 | 画面側のライブラリを追加する | `docker compose exec node npm install <名前>` |
 | ログを見る | `docker compose logs -f` |
