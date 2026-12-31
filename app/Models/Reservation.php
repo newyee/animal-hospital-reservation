@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ReservationSource;
+use Database\Factories\ReservationFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Reservation extends Model
+{
+    /** @use HasFactory<ReservationFactory> */
+    use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'date' => 'immutable_date',
+            'source' => ReservationSource::class,
+            'canceled_at' => 'immutable_datetime',
+        ];
+    }
+
+    /**
+     * データベースからは 09:00:00 の形で返るので、09:00 にそろえる。
+     *
+     * @return Attribute<string, string>
+     */
+    protected function startTime(): Attribute
+    {
+        return Attribute::make(get: fn (string $value) => substr($value, 0, 5));
+    }
+
+    /**
+     * キャンセルされていない予約だけに絞る。
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->whereNull('canceled_at');
+    }
+}
