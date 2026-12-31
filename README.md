@@ -71,6 +71,9 @@ docker compose up -d --build
 
 # 3. ライブラリのインストール、暗号化キーの作成、テーブルの作成
 docker compose exec app composer setup
+
+# 4. 祝日の一覧を取り込む（内閣府のサイトから取得します）
+docker compose exec app php artisan holidays:import
 ```
 
 http://localhost:8000 を開くと画面が表示されます。
@@ -95,6 +98,7 @@ docker compose down     # 停止（データベースの中身は残ります）
 | 画面側のコードの見た目をそろえる | `docker compose exec node npm run format` |
 | テーブルの変更を反映する | `docker compose exec app php artisan migrate` |
 | 飼い主・スタッフのアカウントを作る | `docker compose exec app php artisan user:create` |
+| 祝日の一覧を取り込む（年 1 回、2 月以降） | `docker compose exec app php artisan holidays:import` |
 | PHP のライブラリを更新後に入れ直す | `docker compose exec app composer install` |
 | 画面側のライブラリを追加する | `docker compose exec node npm install <名前>` |
 | ログを見る | `docker compose logs -f` |
