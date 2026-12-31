@@ -31,10 +31,10 @@
 | 分類 | 使っているもの |
 |---|---|
 | バックエンド | PHP 8.5 / Laravel 13 |
-| フロントエンド | Vue 3 / Vue Router / TypeScript / Vite |
+| フロントエンド | Vue 3 / Vue Router / Pinia / TypeScript / Vite |
 | 認証 | Laravel Sanctum（SPA 向けの Cookie 認証） |
 | データベース | PostgreSQL 18 |
-| テスト | PHPUnit |
+| テスト | PHPUnit / Vitest |
 | 開発環境 | Docker（nginx + PHP-FPM） |
 | CI | GitHub Actions（PR ごとにテスト・静的解析・画面のビルドなどを自動で実行） |
 
@@ -89,6 +89,7 @@ docker compose down     # 停止（データベースの中身は残ります）
 | テスト | `docker compose exec app php artisan test` |
 | コードの書き方をそろえる | `docker compose exec app ./vendor/bin/pint` |
 | 静的解析（Larastan） | `docker compose exec app ./vendor/bin/phpstan analyse --memory-limit=1G` |
+| 画面側のテスト | `docker compose exec node npm test` |
 | 画面側の型の確認 | `docker compose exec node npm run type-check` |
 | 画面側の間違いやすい書き方を探す | `docker compose exec node npm run lint` |
 | 画面側のコードの見た目をそろえる | `docker compose exec node npm run format` |
