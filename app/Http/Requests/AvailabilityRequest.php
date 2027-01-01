@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 class AvailabilityRequest extends FormRequest
 {
     /**
-     * @return array<string, list<string>>
+     * @return array<string, list<mixed>>
      */
     public function rules(Availability $availability): array
     {

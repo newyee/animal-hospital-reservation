@@ -12,7 +12,7 @@
 
 ## 現在の状態
 
-- 開発環境、CI、ログイン、空き状況の API まで。予約する機能と画面はまだない。
+- 開発環境、CI、ログイン、空き状況と予約の API まで。予約の一覧・キャンセルと、予約の画面はまだない。
 
 ## 実行環境
 
@@ -57,7 +57,7 @@
 
 - **認証**: Laravel Sanctum の SPA 認証（Cookie のセッション）。JWT やトークンを `localStorage` に置く方式は使わない。
 - **権限**: 種類ごとの API は、`routes/api.php` で `can:act-as-owner` のように確かめる（定義は `AppServiceProvider`）。画面側の出し分けだけに頼らない。
-- **データベース**: PostgreSQL 18。二重予約はプログラムの確認だけに頼らず、条件付きのユニークインデックスでも防ぐ。
+- **データベース**: PostgreSQL 18。二重予約はプログラムの確認だけに頼らず、条件付きのユニークインデックスでも防ぐ。「1 人 1 件まで」は会員の行をロックして守るので、予約を追加する処理は `app/Services/ReservationService.php` を通す。同時に予約されたときのテストは `tests/Feature/ConcurrentReservationTest.php`。
 - **日時**: 予約に関わる日付・時刻の判定はすべて日本時間（Asia/Tokyo）で行う。アプリの時刻の設定（`config/app.php`）も日本時間。休診日・枠・予約できる期間の判定は `app/Services/Availability.php` にまとめる。
 - **画面**: 画面の切り替えは Vue Router で行い、Laravel は `resources/views/app.blade.php` を返すだけにする。データのやり取りは `/api` で行う。API の呼び出しは `resources/js/api/client.ts` を通す。
 - **構成**: Laravel 13 の標準構成に従う。ミドルウェアやルートの設定は `bootstrap/app.php` で行い、`app/Http/Kernel.php` や `RouteServiceProvider` のような古い構成のファイルは作らない。
