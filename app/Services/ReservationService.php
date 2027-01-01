@@ -56,13 +56,43 @@ class ReservationService
         }
     }
 
+    /**
+     * 飼い主が自分の予約をキャンセルする。記録は消さずに、キャンセルした日時を残す。
+     *
+     * @throws ValidationException キャンセルできないとき
+     */
+    public function cancel(User $user, int $reservationId): void
+    {
+        DB::transaction(function () use ($user, $reservationId) {
+            // 自分の予約の中からだけ探す。他人の予約は「権限がない」ではなく「見つからない」になり、
+            // その予約があることを知られない。
+            // 行をロックするのは、続けて 2 回押されたときに、最初にキャンセルした日時を上書きしないため
+            $reservation = Reservation::query()
+                ->where('user_id', $user->id)
+                ->active()
+                ->lockForUpdate()
+                ->find($reservationId);
+
+            if ($reservation === null) {
+                $this->fail('予約が見つかりません。すでにキャンセルされている可能性があります。', Response::HTTP_NOT_FOUND, 'reservation');
+            }
+
+            if (! $reservation->isUpcoming()) {
+                $this->fail('開始時刻を過ぎた予約はキャンセルできません。', Response::HTTP_CONFLICT, 'reservation');
+            }
+
+            $reservation->canceled_at = CarbonImmutable::now();
+            $reservation->save();
+        });
+    }
+
     private function failAsReserved(): never
     {
         $this->fail('その枠は埋まりました。別の時間を選んでください。', Response::HTTP_CONFLICT);
     }
 
-    private function fail(string $message, int $status = Response::HTTP_UNPROCESSABLE_ENTITY): never
+    private function fail(string $message, int $status = Response::HTTP_UNPROCESSABLE_ENTITY, string $field = 'start_time'): never
     {
-        throw ValidationException::withMessages(['start_time' => $message])->status($status);
+        throw ValidationException::withMessages([$field => $message])->status($status);
     }
 }

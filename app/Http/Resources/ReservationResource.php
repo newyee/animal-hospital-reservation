@@ -22,6 +22,8 @@ class ReservationResource extends JsonResource
             'id' => $this->id,
             'date' => $this->date->toDateString(),
             'start_time' => $this->start_time,
+            // 画面側の時計はずれていることがあるので、サーバーの時刻で決める
+            'can_cancel' => $this->isUpcoming(),
         ];
     }
 }
