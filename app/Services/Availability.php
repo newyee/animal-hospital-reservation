@@ -58,6 +58,11 @@ class Availability
         ], self::START_TIMES);
     }
 
+    public function status(CarbonImmutable $date, string $startTime): SlotStatus
+    {
+        return array_column($this->slots($date), 'status', 'start_time')[$startTime];
+    }
+
     private function isHoliday(CarbonImmutable $date): bool
     {
         // その年の祝日が 1 件もないのは、取り込み忘れ。祝日に予約が入らないように、エラーにして気づけるようにする

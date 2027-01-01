@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvailabilityController;
+use App\Http\Controllers\ReservationController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -14,5 +15,6 @@ Route::middleware('auth')->group(function () {
     // 飼い主だけ。スタッフには 403 を返す
     Route::middleware('can:act-as-owner')->group(function () {
         Route::get('/availability', [AvailabilityController::class, 'show']);
+        Route::post('/reservations', [ReservationController::class, 'store']);
     });
 });

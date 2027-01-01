@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ReservationSource;
+use Carbon\CarbonImmutable;
 use Database\Factories\ReservationFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,6 +11,10 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property CarbonImmutable $date
+ * @property ReservationSource $source
+ */
 class Reservation extends Model
 {
     /** @use HasFactory<ReservationFactory> */
@@ -46,5 +51,16 @@ class Reservation extends Model
     protected function active(Builder $query): void
     {
         $query->whereNull('canceled_at');
+    }
+
+    /**
+     * 開始時刻がまだ来ていない予約だけに絞る。
+     *
+     * @param  Builder<Reservation>  $query
+     */
+    #[Scope]
+    protected function upcoming(Builder $query): void
+    {
+        $query->whereRowValues(['date', 'start_time'], '>', [now()->toDateString(), now()->toTimeString()]);
     }
 }
