@@ -7,6 +7,7 @@ use App\Enums\SlotStatus;
 use App\Models\Reservation;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -63,12 +64,29 @@ class ReservationService
      */
     public function cancel(User $user, int $reservationId): void
     {
-        DB::transaction(function () use ($user, $reservationId) {
-            // 自分の予約の中からだけ探す。他人の予約は「権限がない」ではなく「見つからない」になり、
-            // その予約があることを知られない。
-            // 行をロックするのは、続けて 2 回押されたときに、最初にキャンセルした日時を上書きしないため
-            $reservation = Reservation::query()
-                ->where('user_id', $user->id)
+        // 自分の予約の中からだけ探す。他人の予約は「権限がない」ではなく「見つからない」になり、
+        // その予約があることを知られない
+        $this->cancelWithin(Reservation::query()->where('user_id', $user->id), $reservationId);
+    }
+
+    /**
+     * スタッフが予約をキャンセルする。だれの予約でも、電話予約でもキャンセルできる。
+     *
+     * @throws ValidationException キャンセルできないとき
+     */
+    public function cancelByStaff(int $reservationId): void
+    {
+        $this->cancelWithin(Reservation::query(), $reservationId);
+    }
+
+    /**
+     * @param  Builder<Reservation>  $query  キャンセルしてよい予約の範囲
+     */
+    private function cancelWithin(Builder $query, int $reservationId): void
+    {
+        DB::transaction(function () use ($query, $reservationId) {
+            // 行をロックするのは、続けて 2 回押されたときなどに、最初にキャンセルした日時を上書きしないため
+            $reservation = $query
                 ->active()
                 ->lockForUpdate()
                 ->find($reservationId);

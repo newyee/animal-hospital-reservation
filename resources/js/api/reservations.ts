@@ -2,6 +2,13 @@ import { api } from './client';
 
 export type SlotStatus = 'available' | 'reserved' | 'past' | 'closed';
 
+export const slotStatusLabels: Record<SlotStatus, string> = {
+    available: '空き',
+    reserved: '埋まり',
+    past: '受付終了',
+    closed: '休診',
+};
+
 export interface Slot {
     start_time: string;
     status: SlotStatus;

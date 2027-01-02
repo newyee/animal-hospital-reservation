@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\ReservationController;
@@ -18,5 +19,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/reservations', [ReservationController::class, 'index']);
         Route::post('/reservations', [ReservationController::class, 'store']);
         Route::delete('/reservations/{reservation}', [ReservationController::class, 'destroy'])->where('reservation', '[0-9]{1,18}');
+    });
+
+    // スタッフだけ。飼い主には 403 を返す
+    Route::middleware('can:act-as-staff')->prefix('admin')->group(function () {
+        Route::get('/reservations', [Admin\ReservationController::class, 'index']);
+        Route::delete('/reservations/{reservation}', [Admin\ReservationController::class, 'destroy'])->where('reservation', '[0-9]{1,18}');
     });
 });
