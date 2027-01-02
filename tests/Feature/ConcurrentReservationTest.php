@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
 use App\Models\Holiday;
 use App\Models\Reservation;
 use App\Models\User;
@@ -10,6 +11,7 @@ use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /**
@@ -58,9 +60,11 @@ class ConcurrentReservationTest extends TestCase
         }
     }
 
-    public function test_only_one_person_can_reserve_the_same_slot_at_the_same_time(): void
+    #[TestWith([UserRole::Owner], '飼い主が Web から予約')]
+    #[TestWith([UserRole::Staff], 'スタッフが電話予約を登録')]
+    public function test_only_one_person_can_reserve_the_same_slot_at_the_same_time(UserRole $role): void
     {
-        $second = User::factory()->create();
+        $second = User::factory()->create(['role' => $role]);
 
         // 1 人目: 予約を保存したが、まだ確定していない（ほかの人からは「空き」に見える）
         DB::beginTransaction();

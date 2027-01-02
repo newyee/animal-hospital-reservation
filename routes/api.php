@@ -24,6 +24,10 @@ Route::middleware('auth')->group(function () {
     // スタッフだけ。飼い主には 403 を返す
     Route::middleware('can:act-as-staff')->prefix('admin')->group(function () {
         Route::get('/reservations', [Admin\ReservationController::class, 'index']);
+        Route::post('/reservations', [Admin\ReservationController::class, 'store']);
         Route::delete('/reservations/{reservation}', [Admin\ReservationController::class, 'destroy'])->where('reservation', '[0-9]{1,18}');
+
+        // 探すだけだが、GET にすると名前や電話番号が URL に入り、サーバーのログに残るので POST にする
+        Route::post('/owners/search', [Admin\OwnerController::class, 'search']);
     });
 });

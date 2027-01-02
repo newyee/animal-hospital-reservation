@@ -9,6 +9,7 @@ import {
 import { messagesOf } from '@/api/client';
 import { slotStatusLabels } from '@/api/reservations';
 import AppHeader from '@/components/AppHeader.vue';
+import PhoneReservationForm from '@/components/PhoneReservationForm.vue';
 import { addDays, formatDate } from '@/format';
 
 const date = ref('');
@@ -16,7 +17,7 @@ const schedule = ref<DaySchedule | null>(null);
 const loading = ref(false);
 const loadErrors = ref<string[]>([]);
 
-/** キャンセルの結果 */
+/** 登録とキャンセルの結果 */
 const notice = ref('');
 const errors = ref<string[]>([]);
 const sending = ref(false);
@@ -24,6 +25,9 @@ const result = useTemplateRef('result');
 
 /** 「キャンセルしますか？」を表示している予約 */
 const confirmingId = ref<number | null>(null);
+
+/** 電話予約の入力欄を開いている枠 */
+const addingTime = ref<string | null>(null);
 
 const sourceLabels: Record<StaffReservation['source'], string> = { web: 'Web', phone: '電話' };
 
@@ -34,6 +38,7 @@ async function load() {
     loading.value = true;
     loadErrors.value = [];
     confirmingId.value = null;
+    addingTime.value = null;
 
     try {
         const loaded = await fetchDaySchedule(date.value);
@@ -73,8 +78,46 @@ async function cancel(startTime: string, reservation: StaffReservation) {
     // 失敗したときも、飼い主が先にキャンセルした予約などを最新の状態にする
     await load();
     sending.value = false;
+    await focusResult();
+}
+
+async function focusResult() {
     await nextTick();
     result.value?.focus();
+}
+
+function openForm(startTime: string) {
+    notice.value = '';
+    errors.value = [];
+    confirmingId.value = null;
+    addingTime.value = startTime;
+}
+
+async function onRegistered(startTime: string, name: string) {
+    notice.value = `${formatDate(date.value)} ${startTime} に ${name} さんの電話予約を入れました。`;
+    await load();
+    await focusResult();
+}
+
+/** 登録に失敗したら、予約表を新しくする。枠がまだ空いていれば、入力した内容は残す */
+async function onFailed(startTime: string, messages: string[]) {
+    const request = ++lastRequest;
+
+    try {
+        const loaded = await fetchDaySchedule(date.value);
+        if (request !== lastRequest) return;
+        schedule.value = loaded;
+    } catch {
+        // 理由は入力欄に表示しているので、今の予約表のまま続ける
+        return;
+    }
+
+    const slot = schedule.value.slots.find((s) => s.start_time === startTime);
+    if (slot?.status !== 'available') {
+        addingTime.value = null;
+        errors.value = messages;
+        await focusResult();
+    }
 }
 
 void load();
@@ -145,11 +188,12 @@ void load();
                         <th scope="col" class="py-2"><span class="sr-only">操作</span></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200">
-                    <tr
-                        v-for="{ start_time, status, reservation } in schedule.slots"
-                        :key="start_time"
-                    >
+                <tbody
+                    v-for="{ start_time, status, reservation } in schedule.slots"
+                    :key="start_time"
+                    class="border-b border-gray-200"
+                >
+                    <tr>
                         <th scope="row" class="py-3 pr-4 font-medium">{{ start_time }}</th>
                         <template v-if="reservation">
                             <td class="py-3 pr-4">{{ reservation.name }}</td>
@@ -194,8 +238,34 @@ void load();
                                 </button>
                             </td>
                         </template>
-                        <td v-else colspan="4" class="py-3 text-gray-500">
-                            {{ slotStatusLabels[status] }}
+                        <template v-else>
+                            <td colspan="3" class="py-3 pr-4 text-gray-500">
+                                {{ slotStatusLabels[status] }}
+                            </td>
+                            <td class="py-3 text-right">
+                                <button
+                                    v-if="status === 'available' && addingTime !== start_time"
+                                    type="button"
+                                    :disabled="sending"
+                                    :aria-label="`${start_time} に電話予約を入れる`"
+                                    class="text-blue-800 underline"
+                                    @click="openForm(start_time)"
+                                >
+                                    電話予約を入れる
+                                </button>
+                            </td>
+                        </template>
+                    </tr>
+                    <tr v-if="addingTime === start_time">
+                        <td colspan="5" class="pb-4">
+                            <PhoneReservationForm
+                                :date="schedule.date"
+                                :start-time="start_time"
+                                @registered="onRegistered(start_time, $event)"
+                                @failed="onFailed(start_time, $event)"
+                                @sending="sending = $event"
+                                @close="addingTime = null"
+                            />
                         </td>
                     </tr>
                 </tbody>

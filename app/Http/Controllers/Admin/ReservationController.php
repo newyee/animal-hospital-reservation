@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ReservationsRequest;
+use App\Http\Requests\Admin\StoreReservationRequest;
 use App\Http\Resources\Admin\ReservationResource;
 use App\Models\Reservation;
 use App\Services\Availability;
@@ -37,6 +38,14 @@ class ReservationController extends Controller
                 ], $availability->slots($date)),
             ],
         ]);
+    }
+
+    /** 電話予約の代理登録。成功すると 201 を返す */
+    public function store(StoreReservationRequest $request, ReservationService $reservations): ReservationResource
+    {
+        return new ReservationResource(
+            $reservations->reserveByStaff($request->person(), $request->selectedDate(), $request->startTime()),
+        );
     }
 
     public function destroy(int $reservation, ReservationService $reservations): Response
