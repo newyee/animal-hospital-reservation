@@ -1,17 +1,10 @@
 <script setup lang="ts">
-import type { Slot, SlotStatus } from '@/api/reservations';
+import { type Slot, slotStatusLabels } from '@/api/reservations';
 
 defineProps<{ slots: Slot[]; disabled: boolean }>();
 
 /** 選んでいる開始時刻。選んでいなければ null */
 const selected = defineModel<string | null>({ required: true });
-
-const labels: Record<SlotStatus, string> = {
-    available: '空き',
-    reserved: '埋まり',
-    past: '受付終了',
-    closed: '休診',
-};
 </script>
 
 <template>
@@ -32,7 +25,7 @@ const labels: Record<SlotStatus, string> = {
                 @click="selected = slot.start_time"
             >
                 <span class="block font-medium">{{ slot.start_time }}</span>
-                <span class="block text-sm">{{ labels[slot.status] }}</span>
+                <span class="block text-sm">{{ slotStatusLabels[slot.status] }}</span>
             </button>
         </li>
     </ul>

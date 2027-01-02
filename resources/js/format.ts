@@ -10,3 +10,11 @@ const dateFormat = new Intl.DateTimeFormat('ja-JP', {
 export function formatDate(date: string): string {
     return dateFormat.format(new Date(`${date}T00:00:00Z`));
 }
+
+/** 日付を days 日ずらす。2027-01-31 の 1 日後は 2027-02-01 */
+export function addDays(date: string, days: number): string {
+    const result = new Date(`${date}T00:00:00Z`);
+    result.setUTCDate(result.getUTCDate() + days);
+
+    return result.toISOString().slice(0, 10);
+}

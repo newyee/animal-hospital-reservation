@@ -12,7 +12,7 @@
 
 ## 現在の状態
 
-- 開発環境、CI、ログイン、飼い主の予約機能（空き状況・予約・一覧・キャンセル）まで。スタッフの画面はまだない。
+- 開発環境、CI、ログイン、飼い主の予約機能（空き状況・予約・一覧・キャンセル）、スタッフの予約表とキャンセルまで。電話予約の代理登録と臨時休診日の画面はまだない。
 
 ## 実行環境
 
@@ -57,7 +57,7 @@
 ## 決まっている技術方針
 
 - **認証**: Laravel Sanctum の SPA 認証（Cookie のセッション）。JWT やトークンを `localStorage` に置く方式は使わない。
-- **権限**: 種類ごとの API は、`routes/api.php` で `can:act-as-owner` のように確かめる（定義は `AppServiceProvider`）。画面側の出し分けだけに頼らない。
+- **権限**: 種類ごとの API は、`routes/api.php` で `can:act-as-owner` / `can:act-as-staff` で確かめる（定義は `AppServiceProvider`）。画面側の出し分けだけに頼らない。
 - **データベース**: PostgreSQL 18。二重予約はプログラムの確認だけに頼らず、条件付きのユニークインデックスでも防ぐ。「1 人 1 件まで」は会員の行をロックして守るので、予約を追加する処理は `app/Services/ReservationService.php` を通す。同時に予約されたときのテストは `tests/Feature/ConcurrentReservationTest.php`。
 - **日時**: 予約に関わる日付・時刻の判定はすべて日本時間（Asia/Tokyo）で行う。アプリの時刻の設定（`config/app.php`）も日本時間。休診日・枠・予約できる期間の判定は `app/Services/Availability.php` にまとめる。
 - **画面**: 画面の切り替えは Vue Router で行い、Laravel は `resources/views/app.blade.php` を返すだけにする。データのやり取りは `/api` で行う。API の呼び出しは `resources/js/api/client.ts` を通す。

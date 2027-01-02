@@ -24,5 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // 飼い主向けの API を使えるか。routes/api.php の can:act-as-owner で確かめる
         Gate::define('act-as-owner', fn (User $user) => $user->role === UserRole::Owner);
+        // スタッフ向けの API（/api/admin）を使えるか
+        Gate::define('act-as-staff', fn (User $user) => $user->role === UserRole::Staff);
     }
 }

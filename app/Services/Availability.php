@@ -63,14 +63,18 @@ class Availability
         return array_column($this->slots($date), 'status', 'start_time')[$startTime];
     }
 
-    private function isHoliday(CarbonImmutable $date): bool
+    /** その年の祝日が取り込まれているか。1 件もなければ、まだ取り込まれていない */
+    public function hasHolidaysOf(CarbonImmutable $date): bool
     {
-        // その年の祝日が 1 件もないのは、取り込み忘れ。祝日に予約が入らないように、エラーにして気づけるようにする
-        $imported = Holiday::query()
+        return Holiday::query()
             ->whereBetween('date', [$date->startOfYear()->toDateString(), $date->endOfYear()->toDateString()])
             ->exists();
+    }
 
-        if (! $imported) {
+    private function isHoliday(CarbonImmutable $date): bool
+    {
+        // 取り込み忘れのまま、祝日に予約が入らないように、エラーにして気づけるようにする
+        if (! $this->hasHolidaysOf($date)) {
             throw new RuntimeException("{$date->year} 年の祝日が登録されていません。php artisan holidays:import を実行してください。");
         }
 
