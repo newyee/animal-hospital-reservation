@@ -7,6 +7,7 @@ use App\Enums\SlotStatus;
 use App\Models\Reservation;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Response;
@@ -24,14 +25,47 @@ class ReservationService
      */
     public function reserve(User $user, CarbonImmutable $date, string $startTime): Reservation
     {
-        try {
-            return DB::transaction(function () use ($user, $date, $startTime) {
+        return $this->register(
+            ['user_id' => $user->id, 'source' => ReservationSource::Web],
+            $date,
+            $startTime,
+            function () use ($user) {
                 // 会員の行をロックする。同じ会員がもう 1 件を同時に予約しようとすると、
                 // この処理が終わるまでここで待つので、「1 人 1 件まで」を 1 件ずつ順番に確かめられる
                 User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
                 if (Reservation::query()->where('user_id', $user->id)->active()->upcoming()->exists()) {
                     $this->fail('すでに予約があります。別の日時にするには、今の予約をキャンセルしてください。', Response::HTTP_CONFLICT);
+                }
+
+            },
+        );
+    }
+
+    /**
+     * スタッフが電話予約を代理で登録する。1 人 1 件まで・1 か月先までの制限は適用しない。
+     *
+     * @param  array{user_id: int}|array{guest_name: string, guest_phone: string}  $person  予約する人
+     *
+     * @throws ValidationException 予約できないとき
+     */
+    public function reserveByStaff(array $person, CarbonImmutable $date, string $startTime): Reservation
+    {
+        return $this->register([...$person, 'source' => ReservationSource::Phone], $date, $startTime);
+    }
+
+    /**
+     * 枠が空いていることを確かめて保存する。Web からの予約と電話予約で共通。
+     *
+     * @param  array<string, mixed>  $attributes  予約する人と受付方法
+     * @param  (Closure(): void)|null  $check  枠のほかに確かめること
+     */
+    private function register(array $attributes, CarbonImmutable $date, string $startTime, ?Closure $check = null): Reservation
+    {
+        try {
+            return DB::transaction(function () use ($attributes, $date, $startTime, $check) {
+                if ($check !== null) {
+                    $check();
                 }
 
                 match ($this->availability->status($date, $startTime)) {
@@ -42,10 +76,7 @@ class ReservationService
                 };
 
                 $reservation = new Reservation;
-                $reservation->user_id = $user->id;
-                $reservation->date = $date;
-                $reservation->start_time = $startTime;
-                $reservation->source = ReservationSource::Web;
+                $reservation->forceFill([...$attributes, 'date' => $date, 'start_time' => $startTime]);
                 $reservation->save();
 
                 return $reservation;
