@@ -186,19 +186,24 @@ void loadReservations();
                         :slots="availability.slots"
                         :disabled="sending || hasUpcoming"
                     />
-                    <button
+                    <!-- 枠の一覧が長くても見えるように、画面の下に固定する -->
+                    <div
                         v-if="startTime"
-                        type="button"
-                        :disabled="sending"
-                        class="mt-6 w-full rounded bg-blue-700 px-4 py-3 font-medium text-white hover:bg-blue-800 disabled:opacity-60 sm:w-auto"
-                        @click="reserve"
+                        class="sticky bottom-0 mt-4 border-t border-gray-200 bg-white py-4"
                     >
-                        {{
-                            sending
-                                ? '予約しています…'
-                                : `${formatDate(date)} ${startTime} に予約する`
-                        }}
-                    </button>
+                        <button
+                            type="button"
+                            :disabled="sending"
+                            class="w-full rounded bg-blue-700 px-4 py-3 font-medium text-white hover:bg-blue-800 disabled:opacity-60 sm:w-auto"
+                            @click="reserve"
+                        >
+                            {{
+                                sending
+                                    ? '予約しています…'
+                                    : `${formatDate(date)} ${startTime} に予約する`
+                            }}
+                        </button>
+                    </div>
                 </template>
             </div>
         </section>
