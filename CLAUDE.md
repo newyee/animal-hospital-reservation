@@ -12,7 +12,7 @@
 
 ## 現在の状態
 
-- 開発環境、CI、ログイン、空き状況・予約・予約一覧・キャンセルの API まで。予約の画面はまだない。
+- 開発環境、CI、ログイン、飼い主の予約機能（空き状況・予約・一覧・キャンセル）まで。スタッフの画面はまだない。
 
 ## 実行環境
 
@@ -25,6 +25,7 @@
   - `docker compose exec app php artisan <コマンド>` / `docker compose exec app composer <コマンド>`
   - `docker compose exec node npm <コマンド>`（画面のテストは `npm test`、型の確認は `npm run type-check`、ビルドは `npm run build`、ESLint は `npm run lint`、Prettier での整形は `npm run format`）
 - AI がコマンドを実行するときは、色や進み具合の表示を省くオプションを付ける（読む量を減らすため）。例: `docker compose exec -T app php artisan test --compact --colors=never`、`composer install --no-ansi --no-progress`。人が実行するときは付けなくてよい。
+- AI がテストなどの確認を動かすときは、出力の全文をファイルに保存してから、要約だけを表示する（例: `... > "$TEMP/test.log" 2>&1; tail -20 "$TEMP/test.log"`）。`grep` や `tail` に直接つなぐと、失敗したときの詳しい内容が残らない。たまにしか起きない失敗は、二度と調べられなくなる。
 - Windows のフォルダをコンテナに直接マウントすると、ファイルの読み書きが非常に遅い（`composer install` の展開がタイムアウトした）。そのため `vendor` と `node_modules` は Docker の名前付きボリュームに置いている。ホスト側の `vendor` は空なので、ライブラリの中身はコンテナの中で見る。
 - テストは専用のデータベース `testing` を使う（`phpunit.xml` で指定）。開発用のデータベースに向けないこと。
 - `git push` は、毎回ユーザーの確認が出る（`.claude/settings.json` の `ask`）。ほかのコマンドとつなげず、単独で実行する。

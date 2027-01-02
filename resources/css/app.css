@@ -2,3 +2,10 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+
+@layer base {
+    /* Tailwind 4 の初期設定では、ボタンの上でもカーソルが矢印のまま。押せると分かるように指の形にする */
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}

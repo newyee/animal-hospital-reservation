@@ -14,7 +14,7 @@ class StoreReservationRequest extends AvailabilityRequest
     public function rules(Availability $availability): array
     {
         return [
-            ...parent::rules($availability),
+            'date' => ['required', ...$this->dateRules($availability)],
             'start_time' => ['bail', 'required', 'string', Rule::in(Availability::START_TIMES)],
         ];
     }

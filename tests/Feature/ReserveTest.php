@@ -114,6 +114,7 @@ class ReserveTest extends TestCase
             '休憩時間' => [self::TODAY, '12:00', 'start_time', $notSlot],
             '枠の途中' => [self::TODAY, '11:15', 'start_time', $notSlot],
             '時間が空' => [self::TODAY, '', 'start_time', '時間を選んでください。'],
+            '日付が空' => ['', '11:00', 'date', '日付を選んでください。'],
         ];
     }
 

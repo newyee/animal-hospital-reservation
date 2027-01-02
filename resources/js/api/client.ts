@@ -66,8 +66,14 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
+/** 画面に表示するメッセージ。API がメッセージを返さなかったとき（通信の失敗など）は fallback を使う */
+export function messagesOf(error: unknown, fallback: string): string[] {
+    return error instanceof ApiError && error.messages.length ? error.messages : [fallback];
+}
+
 /** API の呼び出しは、すべてここを通す */
 export const api = {
     get: <T>(path: string) => request<T>('GET', path),
     post: <T = void>(path: string, body?: unknown) => request<T>('POST', path, body),
+    delete: (path: string) => request<void>('DELETE', path),
 };

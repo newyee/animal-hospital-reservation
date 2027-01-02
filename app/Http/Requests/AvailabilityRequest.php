@@ -13,14 +13,21 @@ class AvailabilityRequest extends FormRequest
      */
     public function rules(Availability $availability): array
     {
+        return ['date' => ['nullable', ...$this->dateRules($availability)]];
+    }
+
+    /**
+     * 予約できる日付の範囲。予約するときも同じルールを使う。
+     *
+     * @return list<string>
+     */
+    protected function dateRules(Availability $availability): array
+    {
         return [
-            'date' => [
-                'bail',
-                'required',
-                'date_format:Y-m-d',
-                'after_or_equal:'.CarbonImmutable::today()->toDateString(),
-                'before_or_equal:'.$availability->lastDate()->toDateString(),
-            ],
+            'bail',
+            'date_format:Y-m-d',
+            'after_or_equal:'.CarbonImmutable::today()->toDateString(),
+            'before_or_equal:'.$availability->lastDate()->toDateString(),
         ];
     }
 
@@ -36,8 +43,11 @@ class AvailabilityRequest extends FormRequest
         ];
     }
 
+    /** 選んだ日付。省いたときは今日 */
     public function selectedDate(): CarbonImmutable
     {
-        return CarbonImmutable::parse($this->string('date')->toString());
+        return $this->filled('date')
+            ? CarbonImmutable::parse($this->string('date')->toString())
+            : CarbonImmutable::today();
     }
 }
