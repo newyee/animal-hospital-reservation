@@ -137,6 +137,13 @@ class AvailabilityTest extends TestCase
         $this->show('2027-02-16')->assertUnprocessable();
     }
 
+    public function test_today_is_shown_with_the_selectable_range_when_date_is_omitted(): void
+    {
+        $this->show('')->assertOk()->assertJson(['data' => [
+            'date' => '2027-01-15', 'first_date' => '2027-01-15', 'last_date' => '2027-02-15',
+        ]]);
+    }
+
     public function test_last_date_is_the_end_of_the_month_when_the_same_day_does_not_exist(): void
     {
         $this->travelTo(CarbonImmutable::parse('2027-01-31 08:00', 'Asia/Tokyo'));
@@ -159,7 +166,6 @@ class AvailabilityTest extends TestCase
     public static function invalidDates(): array
     {
         return [
-            '空' => [''],
             '日付ではない' => ['tomorrow'],
             '存在しない日' => ['2027-01-32'],
         ];
