@@ -162,11 +162,13 @@ test('キャンセルは、確認してから送る', async () => {
     expect(page.text()).toContain('予約はありません');
 });
 
-test('キャンセルに失敗したら、一覧から消さずに理由を表示する', async () => {
+test('開始時刻を過ぎていてキャンセルできなかったら、理由を表示して一覧を新しくする', async () => {
     stubApi(
-        [200, day('2027-01-15')],
+        [200, day('2027-01-18', { '09:00': 'reserved' })],
         [200, { data: [upcoming] }],
         [409, { errors: { reservation: ['開始時刻を過ぎた予約はキャンセルできません。'] } }],
+        [200, day('2027-01-18', { '09:00': 'past' })],
+        [200, { data: [{ ...upcoming, can_cancel: false }] }],
     );
     const page = await open();
 
@@ -174,6 +176,18 @@ test('キャンセルに失敗したら、一覧から消さずに理由を表�
     await click(page, 'キャンセルする');
 
     expect(page.get('[role=alert]').text()).toBe('開始時刻を過ぎた予約はキャンセルできません。');
+    expect(page.get('section').text()).toContain('2027年1月18日(月) 09:00終了');
+    expect(button(page, '09:00').text()).toContain('受付終了');
+});
+
+test('通信できずにキャンセルに失敗したら、一覧から消さずにエラーを表示する', async () => {
+    stubApi([200, day('2027-01-15')], [200, { data: [upcoming] }], [500], [500], [500]);
+    const page = await open();
+
+    await click(page, 'キャンセル');
+    await click(page, 'キャンセルする');
+
+    expect(page.get('[role=alert]').text()).toContain('キャンセルできませんでした');
     expect(page.get('section').text()).toContain('2027年1月18日(月) 09:00');
 });
 

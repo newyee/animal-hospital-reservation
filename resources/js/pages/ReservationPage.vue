@@ -106,10 +106,11 @@ async function cancel(reservation: Reservation) {
     try {
         await cancelReservation(reservation.id);
         notice.value = `${formatDate(reservation.date)} ${reservation.start_time} の予約をキャンセルしました。`;
-        await Promise.all([loadAvailability(), loadReservations()]);
     } catch (error) {
         errors.value = messagesOf(error, 'キャンセルできませんでした。もう一度お試しください。');
     }
+    // 失敗したときも、開始時刻を過ぎた予約などを最新の状態にする
+    await Promise.all([loadAvailability(), loadReservations()]);
     sending.value = false;
     await showResult();
 }
@@ -141,13 +142,16 @@ void loadReservations();
                         もう一度読み込む
                     </button>
                 </div>
+                <!-- 読み直しに失敗しても、前に読み込めた一覧は消さない -->
                 <ReservationList
-                    v-else-if="reservations"
+                    v-if="reservations"
                     :reservations="reservations"
                     :canceling="sending"
                     @cancel="cancel"
                 />
-                <p v-else class="text-gray-600">読み込んでいます…</p>
+                <p v-else-if="!reservationsErrors.length" class="text-gray-600">
+                    読み込んでいます…
+                </p>
             </div>
         </section>
 
