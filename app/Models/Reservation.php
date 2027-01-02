@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property CarbonImmutable $date
  * @property ReservationSource $source
+ * @property ?CarbonImmutable $canceled_at
  */
 class Reservation extends Model
 {
@@ -62,5 +63,11 @@ class Reservation extends Model
     protected function upcoming(Builder $query): void
     {
         $query->whereRowValues(['date', 'start_time'], '>', [now()->toDateString(), now()->toTimeString()]);
+    }
+
+    /** 開始時刻がまだ来ていないか。来ていなければキャンセルできる */
+    public function isUpcoming(): bool
+    {
+        return $this->date->setTimeFromTimeString($this->start_time)->isFuture();
     }
 }

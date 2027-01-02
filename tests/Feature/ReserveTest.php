@@ -48,7 +48,7 @@ class ReserveTest extends TestCase
 
         $reservation = Reservation::query()->sole();
         $response->assertExactJson(['data' => [
-            'id' => $reservation->id, 'date' => self::TODAY, 'start_time' => '10:30',
+            'id' => $reservation->id, 'date' => self::TODAY, 'start_time' => '10:30', 'can_cancel' => true,
         ]]);
         $this->assertDatabaseHas('reservations', [
             'user_id' => $this->owner->id, 'date' => self::TODAY, 'start_time' => '10:30:00',

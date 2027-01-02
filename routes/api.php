@@ -15,6 +15,8 @@ Route::middleware('auth')->group(function () {
     // 飼い主だけ。スタッフには 403 を返す
     Route::middleware('can:act-as-owner')->group(function () {
         Route::get('/availability', [AvailabilityController::class, 'show']);
+        Route::get('/reservations', [ReservationController::class, 'index']);
         Route::post('/reservations', [ReservationController::class, 'store']);
+        Route::delete('/reservations/{reservation}', [ReservationController::class, 'destroy'])->where('reservation', '[0-9]{1,18}');
     });
 });
